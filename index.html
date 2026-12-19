@@ -230,8 +230,72 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: opacity 0.5s ease;
+            transition: opacity 0.35s ease;
             z-index: 10;
+            pointer-events: none;
+        }
+
+        .practice-overlay.controls-hidden {
+            opacity: 0;
+        }
+
+        .practice-overlay.controls-hidden .pointer-events-auto {
+            pointer-events: none !important;
+        }
+
+        .pointer-events-auto {
+            pointer-events: auto;
+        }
+
+        #scrolling-content.mirrored {
+            transform: scaleX(-1);
+        }
+
+        .toast-msg {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%) translateY(16px);
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1px solid var(--border-dark);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 3000;
+            max-width: min(92vw, 520px);
+            text-align: center;
+        }
+
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 576px) {
+            #scrolling-content {
+                padding: 0 8%;
+            }
+            .practice-overlay {
+                padding: 0.75rem;
+            }
+            #controls-overlay .glass-panel {
+                gap: 0.75rem !important;
+                padding: 0.9rem !important;
+            }
+            .btn-play {
+                width: 56px;
+                height: 56px;
+            }
+            #webcam-container {
+                width: 150px;
+                right: 12px;
+                bottom: 130px;
+            }
         }
 
         .glass-panel {
@@ -415,6 +479,10 @@
                     </div>
                 </div>
                 <div class="d-flex gap-2">
+                    <button class="btn btn-icon-only" onclick="document.getElementById('import-script-input').click()" title="Import .txt / .md Script">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    </button>
+                    <input type="file" id="import-script-input" class="d-none" accept=".txt,.md,.markdown,text/plain,text/markdown">
                     <button class="btn btn-icon-only" onclick="createNewScript()" title="New Script">
                         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     </button>
@@ -489,14 +557,14 @@
     </div>
 
     <!-- PRACTICE VIEW -->
-    <div id="practice-view" onmousemove="showControlsTemporary()">
+    <div id="practice-view" onmousemove="showControlsTemporary()" ontouchstart="showControlsTemporary()">
         <div id="progress-container"><div id="progress-bar"></div></div>
         <div class="guide-line"></div>
         
         <div id="webcam-container">
             <video id="webcam-video" autoplay muted playsinline></video>
             <div id="rec-indicator" class="recording-indicator">
-                <div class="recording-dot"></div> REC
+                <div class="recording-dot"></div> REC <span id="rec-time">00:00</span>
             </div>
         </div>
 
@@ -516,6 +584,10 @@
                     <button id="voice-btn" class="btn glass-panel text-white btn-round" onclick="toggleVoiceScroll()" title="Voice-Activated Scrolling">
                         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
                         <div id="voice-status" class="voice-indicator"></div>
+                    </button>
+                    <!-- Mirror Toggle -->
+                    <button id="mirror-btn" class="btn glass-panel text-white btn-round" onclick="toggleMirror()" title="Mirror Text">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M8 7l-5 5 5 5V7z"></path><path d="M16 7l5 5-5 5V7z"></path></svg>
                     </button>
                     <!-- Webcam Toggle Icon -->
                     <button id="camera-btn" class="btn glass-panel text-white btn-round" onclick="toggleWebcam()" title="Toggle Camera">
@@ -557,11 +629,16 @@
                             </div>
                             <input type="range" class="form-range" id="size-practice" min="24" max="120" value="64">
                         </div>
+                        <div class="label-header mt-2 text-center" style="letter-spacing:0.04em;text-transform:none;font-weight:600;">
+                            Space: Play/Pause &nbsp;·&nbsp; +/-: Speed &nbsp;·&nbsp; R: Reset &nbsp;·&nbsp; M: Mirror &nbsp;·&nbsp; Esc: Back
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <div id="toast" class="toast-msg" role="status" aria-live="polite"></div>
 
     <script>
         // --- State ---
@@ -573,17 +650,29 @@
         let scrollPos = 0;
         let lastTime = 0;
         let controlTimer = null;
+        let isMirrored = false;
 
         // Webcam & Recording State
         let webcamStream = null;
         let mediaRecorder = null;
         let recordedChunks = [];
         let isRecording = false;
+        let recTimer = null;
+        let recStartedAt = 0;
 
         // Voice Scroll State
         let isVoiceEnabled = false;
         let recognition = null;
         let voiceSilenceTimer = null;
+
+        function showToast(message) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = message;
+            el.classList.add('show');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
 
         // --- DOM Elements ---
         const editView = document.getElementById('edit-view');
@@ -601,6 +690,8 @@
         const recordBtn = document.getElementById('record-btn');
         const voiceBtn = document.getElementById('voice-btn');
         const voiceStatus = document.getElementById('voice-status');
+        const mirrorBtn = document.getElementById('mirror-btn');
+        const recTime = document.getElementById('rec-time');
 
         const speedInput = document.getElementById('speed-input');
         const sizeInput = document.getElementById('size-input');
@@ -617,21 +708,30 @@
 
         // --- Script Library Logic ---
 
+        function escapeHtml(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
         function loadAllData() {
             const savedScripts = localStorage.getItem('tp_scripts_v2');
-            if (savedScripts) {
-                scripts = JSON.parse(savedScripts);
-            } else {
+            try {
+                scripts = savedScripts ? JSON.parse(savedScripts) : null;
+            } catch (e) {
+                scripts = null;
+            }
+            if (!Array.isArray(scripts) || !scripts.length) {
                 scripts = [{
                     id: Date.now(),
                     name: "Default Script",
                     content: "Welcome to your <b>professional</b> teleprompter.\n\nYou can now <font color='#d14327'>highlight</font> or <i>italicize</i> words for better delivery."
                 }];
             }
-            
-            activeScriptId = localStorage.getItem('tp_active_id') || scripts[0].id;
-            activeScriptId = parseInt(activeScriptId);
-            
+
+            const savedActive = parseInt(localStorage.getItem('tp_active_id'), 10);
+            activeScriptId = scripts.some(s => s.id === savedActive) ? savedActive : scripts[0].id;
+
             const savedSpeed = localStorage.getItem('tp_speed');
             const savedSize = localStorage.getItem('tp_size');
             if (savedSpeed) syncSpeed(savedSpeed);
@@ -642,10 +742,14 @@
         }
 
         function saveAllData() {
-            localStorage.setItem('tp_scripts_v2', JSON.stringify(scripts));
-            localStorage.setItem('tp_active_id', activeScriptId);
-            localStorage.setItem('tp_speed', speed);
-            localStorage.setItem('tp_size', fontSize);
+            try {
+                localStorage.setItem('tp_scripts_v2', JSON.stringify(scripts));
+                localStorage.setItem('tp_active_id', activeScriptId);
+                localStorage.setItem('tp_speed', speed);
+                localStorage.setItem('tp_size', fontSize);
+            } catch (e) {
+                showToast("Could not save scripts locally (storage may be full).");
+            }
         }
 
         function renderLibrary() {
@@ -654,9 +758,9 @@
                 const item = document.createElement('div');
                 item.className = `library-item ${s.id === activeScriptId ? 'active' : ''}`;
                 item.onclick = () => selectScript(s.id);
-                
+
                 item.innerHTML = `
-                    <div class="library-item-title">${s.name}</div>
+                    <div class="library-item-title">${escapeHtml(s.name)}</div>
                     <div class="d-flex gap-1">
                         <button class="btn btn-action-sm p-0" onclick="renameScript(event, ${s.id})" title="Rename">
                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -757,29 +861,39 @@
 
             recognition.onerror = (e) => {
                 console.error("Speech Recognition Error:", e);
-                isVoiceEnabled = false;
-                updateVoiceUI();
+                if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) {
+                    showToast("Microphone permission is required for voice scrolling.");
+                    isVoiceEnabled = false;
+                    updateVoiceUI();
+                } else if (e && e.error !== 'no-speech' && e.error !== 'aborted') {
+                    showToast("Voice recognition issue: " + e.error);
+                }
             };
 
             recognition.onend = () => {
-                if (isVoiceEnabled) recognition.start(); 
+                if (isVoiceEnabled) {
+                    try { recognition.start(); } catch (e) {}
+                }
             };
         }
 
         function toggleVoiceScroll() {
             if (!recognition) {
                 initSpeechRecognition();
-                if (!recognition) return alert("Speech recognition not supported in this browser.");
+                if (!recognition) return showToast("Speech recognition is not supported in this browser.");
             }
 
             isVoiceEnabled = !isVoiceEnabled;
             updateVoiceUI();
 
             if (isVoiceEnabled) {
-                recognition.start();
-                pauseScrolling(); 
+                try {
+                    recognition.start();
+                } catch (e) {}
+                pauseScrolling();
+                showToast("Voice scrolling active — speak to scroll.");
             } else {
-                recognition.stop();
+                try { recognition.stop(); } catch (e) {}
                 clearTimeout(voiceSilenceTimer);
             }
         }
@@ -823,16 +937,19 @@
             saveAllData();
 
             const finalScript = scriptInput.innerHTML || "No content.";
-            speed = parseInt(speedInput.value);
-            fontSize = parseInt(sizeInput.value);
-            
+            speed = parseInt(speedInput.value, 10);
+            fontSize = parseInt(sizeInput.value, 10);
+
             scrollingContent.innerHTML = finalScript;
             scrollingContent.style.fontSize = fontSize + 'px';
-            
+            scrollingContent.classList.toggle('mirrored', isMirrored);
+
             editView.style.display = 'none';
             practiceView.style.display = 'block';
-            
+            controlsOverlay.classList.remove('controls-hidden');
+
             resetScroll();
+            showControlsTemporary();
         }
 
         async function toggleWebcam() {
@@ -846,7 +963,7 @@
                     recordBtn.style.display = 'flex';
                 } catch (err) {
                     console.error("Error accessing webcam:", err);
-                    alert("Unable to access camera. Please check permissions.");
+                    showToast("Unable to access camera. Please check permissions.");
                 }
             }
         }
@@ -862,23 +979,60 @@
             recordBtn.style.display = 'none';
         }
 
+        function pickRecordingMimeType() {
+            const candidates = [
+                'video/webm; codecs=vp9',
+                'video/webm; codecs=vp8',
+                'video/webm'
+            ];
+            if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported) {
+                for (const type of candidates) {
+                    if (MediaRecorder.isTypeSupported(type)) return type;
+                }
+            }
+            return '';
+        }
+
+        function updateRecTimer() {
+            if (!isRecording) return;
+            const elapsed = Math.floor((Date.now() - recStartedAt) / 1000);
+            const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
+            const ss = String(elapsed % 60).padStart(2, '0');
+            if (recTime) recTime.textContent = `${mm}:${ss}`;
+        }
+
         function toggleRecording() {
             if (!isRecording) {
+                if (!webcamStream) {
+                    showToast("Enable the camera first before recording.");
+                    return;
+                }
+                if (typeof MediaRecorder === 'undefined') {
+                    showToast("Media recording is not supported in this browser.");
+                    return;
+                }
                 recordedChunks = [];
-                const options = { mimeType: 'video/webm; codecs=vp9' };
-                mediaRecorder = new MediaRecorder(webcamStream, options);
-                
+                const mimeType = pickRecordingMimeType();
+                try {
+                    mediaRecorder = new MediaRecorder(webcamStream, mimeType ? { mimeType } : undefined);
+                } catch (err) {
+                    showToast("Could not start recording: " + (err.message || err));
+                    return;
+                }
+
                 mediaRecorder.ondataavailable = (event) => {
                     if (event.data.size > 0) recordedChunks.push(event.data);
                 };
-                
+
                 mediaRecorder.onstop = () => {
-                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                    clearInterval(recTimer);
+                    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'video/webm' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.style.display = 'none';
                     a.href = url;
-                    a.download = `practice-${new Date().getTime()}.webm`;
+                    const ext = (mediaRecorder.mimeType || '').includes('mp4') ? 'mp4' : 'webm';
+                    a.download = `practice-${new Date().getTime()}.${ext}`;
                     document.body.appendChild(a);
                     a.click();
                     setTimeout(() => {
@@ -889,13 +1043,19 @@
 
                 mediaRecorder.start();
                 isRecording = true;
+                recStartedAt = Date.now();
+                if (recTime) recTime.textContent = '00:00';
                 recIndicator.style.display = 'flex';
                 recordBtn.classList.add('recording-active');
+                recTimer = setInterval(updateRecTimer, 500);
+                showToast("Recording started.");
             } else {
-                mediaRecorder.stop();
+                try { mediaRecorder.stop(); } catch (e) {}
                 isRecording = false;
+                clearInterval(recTimer);
                 recIndicator.style.display = 'none';
                 recordBtn.classList.remove('recording-active');
+                showToast("Recording saved.");
             }
         }
 
@@ -903,9 +1063,25 @@
             isScrolling = false;
             stopWebcam();
             if (isVoiceEnabled) toggleVoiceScroll();
+            clearTimeout(controlTimer);
+            controlsOverlay.classList.remove('controls-hidden');
+            practiceView.style.cursor = 'default';
             editView.style.display = 'block';
             practiceView.style.display = 'none';
-            document.body.style.cursor = 'default';
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        function getGuideOffset() {
+            const guide = document.querySelector('.guide-line');
+            return guide ? guide.getBoundingClientRect().top : window.innerHeight * 0.25;
+        }
+
+        function getMaxScroll() {
+            const contentHeight = scrollingContent.offsetHeight;
+            const lineHeight = Math.max(1, fontSize * 1.6);
+            return Math.max(0, contentHeight - lineHeight);
         }
 
         function resetScroll() {
@@ -913,10 +1089,15 @@
             isScrolling = false;
             updateScrollUI();
             updatePlayPauseIcon();
-            progressBar.style.width = "0%";
+            updateProgress();
+            showControlsTemporary();
         }
 
         function togglePlayPause() {
+            if (!isScrolling && scrollPos >= getMaxScroll() && getMaxScroll() > 0) {
+                scrollPos = 0;
+                updateScrollUI();
+            }
             isScrolling = !isScrolling;
             updatePlayPauseIcon();
             if (isScrolling) {
@@ -924,10 +1105,14 @@
                 requestAnimationFrame(animate);
                 showControlsTemporary();
                 if (isVoiceEnabled) {
-                    isVoiceEnabled = false; 
+                    isVoiceEnabled = false;
                     updateVoiceUI();
-                    recognition.stop();
+                    try { recognition.stop(); } catch (e) {}
                 }
+            } else {
+                controlsOverlay.classList.remove('controls-hidden');
+                practiceView.style.cursor = 'default';
+                clearTimeout(controlTimer);
             }
         }
 
@@ -942,11 +1127,24 @@
         function animate(time) {
             if (!isScrolling) return;
 
-            const deltaTime = time - lastTime;
+            const deltaTime = Math.max(0, time - lastTime);
             lastTime = time;
 
             const pixelsPerSecond = speed * 3.5;
             scrollPos += (pixelsPerSecond * deltaTime) / 1000;
+
+            const maxScroll = getMaxScroll();
+            if (scrollPos >= maxScroll) {
+                scrollPos = maxScroll;
+                updateScrollUI();
+                updateProgress();
+                isScrolling = false;
+                updatePlayPauseIcon();
+                controlsOverlay.classList.remove('controls-hidden');
+                practiceView.style.cursor = 'default';
+                clearTimeout(controlTimer);
+                return;
+            }
 
             updateScrollUI();
             updateProgress();
@@ -954,25 +1152,36 @@
         }
 
         function updateScrollUI() {
-            scrollingWrapper.style.transform = `translateY(calc(70vh - ${scrollPos}px))`;
+            const offset = getGuideOffset();
+            scrollingWrapper.style.transform = `translateY(${offset - scrollPos}px)`;
         }
 
         function updateProgress() {
-            const contentHeight = scrollingContent.offsetHeight;
-            const viewportHeight = window.innerHeight;
-            const totalDistance = contentHeight + (viewportHeight * 0.3); 
-            const progress = Math.min(100, Math.max(0, (scrollPos / totalDistance) * 100));
+            const maxScroll = getMaxScroll();
+            const progress = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollPos / maxScroll) * 100)) : 100;
             progressBar.style.width = progress + "%";
         }
 
+        function updateMirrorUI() {
+            if (mirrorBtn) mirrorBtn.classList.toggle('voice-active', isMirrored);
+            scrollingContent.classList.toggle('mirrored', isMirrored);
+        }
+
+        function toggleMirror() {
+            isMirrored = !isMirrored;
+            updateMirrorUI();
+            showToast(isMirrored ? "Mirror mode on." : "Mirror mode off.");
+        }
+
         function showControlsTemporary() {
-            controlsOverlay.style.opacity = '1';
+            if (practiceView.style.display !== 'block') return;
+            controlsOverlay.classList.remove('controls-hidden');
             practiceView.style.cursor = 'default';
             clearTimeout(controlTimer);
-            
-            if (isScrolling) {
+
+            if (isScrolling && !isVoiceEnabled) {
                 controlTimer = setTimeout(() => {
-                    controlsOverlay.style.opacity = '0';
+                    controlsOverlay.classList.add('controls-hidden');
                     practiceView.style.cursor = 'none';
                 }, 3000);
             }
@@ -1030,7 +1239,105 @@
             }
         });
 
-        window.addEventListener('load', loadAllData);
+        // Import a plain text / markdown script
+        document.getElementById('import-script-input').addEventListener('change', (event) => {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const text = String(reader.result || '').trim();
+                if (!text) {
+                    showToast("The selected file is empty.");
+                    return;
+                }
+                const html = escapeHtml(text).replace(/\r?\n/g, '<br>');
+                const newScript = {
+                    id: Date.now(),
+                    name: file.name.replace(/\.(txt|md|markdown)$/i, '') || 'Imported Script',
+                    content: html
+                };
+                const current = scripts.find(s => s.id === activeScriptId);
+                if (current) current.content = scriptInput.innerHTML;
+                scripts.unshift(newScript);
+                activeScriptId = newScript.id;
+                renderLibrary();
+                loadActiveScript();
+                saveAllData();
+                showToast("Script imported.");
+            };
+            reader.onerror = () => showToast("Could not read the selected file.");
+            reader.readAsText(file);
+            event.target.value = '';
+        });
+
+        // Keyboard shortcuts during practice
+        document.addEventListener('keydown', (e) => {
+            if (practiceView.style.display !== 'block') return;
+            const tag = e.target && e.target.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+            switch (e.code) {
+                case 'Space':
+                    e.preventDefault();
+                    togglePlayPause();
+                    break;
+                case 'Equal':
+                case 'NumpadAdd':
+                case 'BracketRight':
+                    e.preventDefault();
+                    syncSpeed(Math.min(100, speed + 2));
+                    showControlsTemporary();
+                    break;
+                case 'Minus':
+                case 'NumpadSubtract':
+                case 'BracketLeft':
+                    e.preventDefault();
+                    syncSpeed(Math.max(1, speed - 2));
+                    showControlsTemporary();
+                    break;
+                case 'KeyR':
+                    e.preventDefault();
+                    resetScroll();
+                    break;
+                case 'KeyM':
+                    e.preventDefault();
+                    toggleMirror();
+                    break;
+                case 'KeyF':
+                    e.preventDefault();
+                    toggleFullscreen();
+                    break;
+                case 'Escape':
+                    e.preventDefault();
+                    exitPractice();
+                    break;
+                case 'ArrowUp':
+                    e.preventDefault();
+                    syncSpeed(Math.min(100, speed + 2));
+                    showControlsTemporary();
+                    break;
+                case 'ArrowDown':
+                    e.preventDefault();
+                    syncSpeed(Math.max(1, speed - 2));
+                    showControlsTemporary();
+                    break;
+                default:
+                    break;
+            }
+        });
+
+        window.addEventListener('load', () => {
+            loadAllData();
+            updateMirrorUI();
+        });
+        window.addEventListener('resize', () => {
+            if (practiceView.style.display === 'block') {
+                scrollPos = Math.min(scrollPos, getMaxScroll());
+                updateScrollUI();
+                updateProgress();
+            }
+        });
 
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
