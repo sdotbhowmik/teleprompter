@@ -76,3 +76,20 @@ body { color: #0b1220 !important; }
 .script-area { font-size: 1.05rem !important; line-height: 1.65 !important; padding: 24px 26px !important; }
 .btn { font-weight: 600; }
 .label-header { font-family: 'JetBrains Mono', monospace !important; font-size: 0.62rem !important; letter-spacing: 0.18em !important; }
+
+/* ==========================================================================
+   main-site container (84rem shell) + brand gradient/grid background
+   ========================================================================== */
+:root { --bg: #ffffff; }
+html, body { background-color: #ffffff !important; }
+body {
+  background-color: #ffffff !important;
+  background-image:
+    radial-gradient(700px 520px at 0% 42%, rgba(8,145,178,0.14), transparent 64%),
+    radial-gradient(700px 520px at 100% 38%, rgba(124,58,237,0.15), transparent 64%),
+    linear-gradient(rgba(15,23,42,0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15,23,42,0.055) 1px, transparent 1px) !important;
+  background-size: auto, auto, 56px 56px, 56px 56px !important;
+  background-attachment: fixed !important;
+}
+.app-container { max-width: 84rem !important; padding-left: clamp(1.25rem, 4vw, 3rem) !important; padding-right: clamp(1.25rem, 4vw, 3rem) !important; }
