@@ -5,8 +5,8 @@
 :root {
   --bg: #f5f7fb; --surface: #ffffff; --surface-2: #f1f4f9; --border: #e3e8f0;
   --text: #0b1220; --text-primary: #0b1220; --text-secondary: #334155; --text-muted: #64748b; --muted: #64748b;
-  --brand: #0891b2; --brand-dark: #0e7490; --brand-hover: #7c3aed; --brand-soft: #0891b217;
-  --accent: #0891b2; --accent-2: #7c3aed; --accent-brand: #0891b2; --accent-hover: #7c3aed;
+  --brand: #0891b2; --brand-dark: #0e7490; --brand-hover: #2563eb; --brand-soft: #0891b217;
+  --accent: #0891b2; --accent-2: #2563eb; --accent-brand: #0891b2; --accent-hover: #2563eb;
   --border-color: #e3e8f0; --bg-primary: #f5f7fb; --bg-card: #ffffff; --bg-card-alt: rgba(255,255,255,0.78);
   --bg-toolbar: rgba(255,255,255,0.82); --bg-item: rgba(15,23,42,0.03); --bg-item-hover: rgba(8,145,178,0.08);
   --bg-icon: rgba(15,23,42,0.05); --bg-dark: #f5f7fb; --card-dark: #ffffff; --border-dark: #e3e8f0;
@@ -20,7 +20,7 @@ body {
   background-color: #f5f7fb !important;
   background-image:
     radial-gradient(900px 500px at 85% -10%, rgba(8,145,178,0.11), transparent 65%),
-    radial-gradient(700px 420px at -5% 100%, rgba(124,58,237,0.08), transparent 65%),
+    radial-gradient(700px 420px at -5% 100%, rgba(37,99,235,0.08), transparent 65%),
     linear-gradient(rgba(15,23,42,0.048) 1px, transparent 1px),
     linear-gradient(90deg, rgba(15,23,42,0.048) 1px, transparent 1px) !important;
   background-size: auto, auto, 56px 56px, 56px 56px !important;
@@ -56,7 +56,7 @@ body { color: #0b1220 !important; }
 #edit-view .btn-toolbar:hover { background: #f1f4f9 !important; color: #0b1220 !important; }
 #edit-view .btn-toolbar.active { color: #0891b2 !important; background: rgba(8,145,178,0.08) !important; }
 #edit-view .btn-brand, #edit-view .btn-round.btn-play {
-  background: linear-gradient(100deg, #0891b2, #7c3aed) !important; color: #fff !important;
+  background: linear-gradient(100deg, #0891b2, #2563eb) !important; color: #fff !important;
   border: none !important; box-shadow: 0 12px 30px -14px rgba(8,145,178,0.55) !important;
 }
 #edit-view .btn-brand { border-radius: 999px !important; }
@@ -86,7 +86,7 @@ body {
   background-color: #ffffff !important;
   background-image:
     radial-gradient(700px 520px at 0% 42%, rgba(8,145,178,0.14), transparent 64%),
-    radial-gradient(700px 520px at 100% 38%, rgba(124,58,237,0.15), transparent 64%),
+    radial-gradient(700px 520px at 100% 38%, rgba(37,99,235,0.15), transparent 64%),
     linear-gradient(rgba(15,23,42,0.055) 1px, transparent 1px),
     linear-gradient(90deg, rgba(15,23,42,0.055) 1px, transparent 1px) !important;
   background-size: auto, auto, 56px 56px, 56px 56px !important;

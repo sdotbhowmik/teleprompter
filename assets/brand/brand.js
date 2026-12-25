@@ -6,7 +6,7 @@
     var a = document.createElement('a');
     a.className = 'st-crawler-bug is-static';
     a.href = 'https://subrata.tech'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'subrata.tech');
-    a.innerHTML = '<svg viewBox="0 0 80 80" fill="none" aria-hidden="true"><defs><linearGradient id="stcb-g" gradientUnits="userSpaceOnUse" x1="24" y1="20" x2="58" y2="68"><stop offset="0" stop-color="#0891b2"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><g stroke="url(#stcb-g)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M33 24C29 18 25 15 21 14M47 24C51 18 55 15 59 14"/><path d="M26 36L15 33M54 36L65 33M24 45H12M56 45H68M26 54L15 59M54 54L65 59"/></g><ellipse cx="40" cy="47" rx="14" ry="18" fill="url(#stcb-g)"/><circle cx="40" cy="27" r="8.5" fill="url(#stcb-g)"/><circle cx="36.5" cy="25.5" r="1.8" fill="#fff" opacity=".9"/><circle cx="43.5" cy="25.5" r="1.8" fill="#fff" opacity=".9"/><path d="M40 32V63" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".35"/></svg>';
+    a.innerHTML = '<svg viewBox="0 0 80 80" fill="none" aria-hidden="true"><defs><linearGradient id="stcb-g" gradientUnits="userSpaceOnUse" x1="24" y1="20" x2="58" y2="68"><stop offset="0" stop-color="#0891b2"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><g stroke="url(#stcb-g)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M33 24C29 18 25 15 21 14M47 24C51 18 55 15 59 14"/><path d="M26 36L15 33M54 36L65 33M24 45H12M56 45H68M26 54L15 59M54 54L65 59"/></g><ellipse cx="40" cy="47" rx="14" ry="18" fill="url(#stcb-g)"/><circle cx="40" cy="27" r="8.5" fill="url(#stcb-g)"/><circle cx="36.5" cy="25.5" r="1.8" fill="#fff" opacity=".9"/><circle cx="43.5" cy="25.5" r="1.8" fill="#fff" opacity=".9"/><path d="M40 32V63" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".35"/></svg>';
     document.body.appendChild(a);
     return;
   }
@@ -17,7 +17,7 @@
     a.setAttribute('aria-label', 'subrata.tech');
     a.title = 'subrata.tech';
     a.innerHTML = '<svg viewBox="0 0 80 80" fill="none" aria-hidden="true">' +
-      '<defs><linearGradient id="stcb-g" gradientUnits="userSpaceOnUse" x1="24" y1="20" x2="58" y2="68"><stop offset="0" stop-color="#0891b2"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>' +
+      '<defs><linearGradient id="stcb-g" gradientUnits="userSpaceOnUse" x1="24" y1="20" x2="58" y2="68"><stop offset="0" stop-color="#0891b2"/><stop offset="1" stop-color="#2563eb"/></linearGradient>' +
       '<radialGradient id="stcb-shine" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(33 38) rotate(65) scale(24 15)"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' +
       '<g class="stcb-legs" stroke="url(#stcb-g)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 35L16 29M48 35L64 29M28 45H12M52 45H68M31 55L15 61M49 55L65 61"/></g>' +
       '<g class="stcb-ant" stroke="url(#stcb-g)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M34 23C30 17 26 14 21 13M46 23C50 17 54 14 59 13"/></g>' +
