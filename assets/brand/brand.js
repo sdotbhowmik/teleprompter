@@ -1,30 +1,79 @@
-(function(){
-  function addBrand(){
-    if (document.querySelector('.brand-floating')) return;
+(function () {
+  'use strict';
+  if (document.querySelector('.st-crawler-bug')) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // static fallback bug in corner
     var a = document.createElement('a');
-    a.className = 'brand-floating';
+    a.className = 'st-crawler-bug is-static';
+    a.href = 'https://subrata.tech'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'subrata.tech');
+    a.innerHTML = '<svg viewBox="0 0 80 80" fill="none" aria-hidden="true"><defs><linearGradient id="stcb-g" gradientUnits="userSpaceOnUse" x1="24" y1="20" x2="58" y2="68"><stop offset="0" stop-color="#0891b2"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><g stroke="url(#stcb-g)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M33 24C29 18 25 15 21 14M47 24C51 18 55 15 59 14"/><path d="M26 36L15 33M54 36L65 33M24 45H12M56 45H68M26 54L15 59M54 54L65 59"/></g><ellipse cx="40" cy="47" rx="14" ry="18" fill="url(#stcb-g)"/><circle cx="40" cy="27" r="8.5" fill="url(#stcb-g)"/><circle cx="36.5" cy="25.5" r="1.8" fill="#fff" opacity=".9"/><circle cx="43.5" cy="25.5" r="1.8" fill="#fff" opacity=".9"/><path d="M40 32V63" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".35"/></svg>';
+    document.body.appendChild(a);
+    return;
+  }
+  function makeBug() {
+    var a = document.createElement('a');
+    a.className = 'st-crawler-bug';
     a.href = 'https://subrata.tech'; a.target = '_blank'; a.rel = 'noopener';
     a.setAttribute('aria-label', 'subrata.tech');
     a.title = 'subrata.tech';
-    a.innerHTML = '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><linearGradient id="stb-g" gradientUnits="userSpaceOnUse" x1="8" y1="6" x2="33" y2="35"><stop offset="0" stop-color="#0891b2"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>' +
-      '<g fill="none" stroke="url(#stb-g)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.5C12.2 5.5 11.6 7.6 11.6 10.4V15.2C11.6 17.7 10.4 19.2 7.6 20C10.4 20.8 11.6 22.3 11.6 24.8V29.6C11.6 32.4 12.2 34.5 15 34.5"/><path d="M25 5.5C27.8 5.5 28.4 7.6 28.4 10.4V15.2C28.4 17.7 29.6 19.2 32.4 20C29.6 20.8 28.4 22.3 28.4 24.8V29.6C28.4 32.4 27.8 34.5 25 34.5"/></g>' +
-      '<g class="bug-a" fill="none" stroke="url(#stb-g)" stroke-width="1.5" stroke-linecap="round"><path d="M18.7 15.6C18.1 14.1 17.4 13.2 16.4 12.7M21.3 15.6C21.9 14.1 22.6 13.2 23.6 12.7"/></g>' +
-      '<g class="bug-l" fill="none" stroke="url(#stb-g)" stroke-width="1.5" stroke-linecap="round"><path d="M16.2 20.6L13.5 19M23.8 20.6L26.5 19M15.7 23.3H12.8M24.3 23.3H27.2M16.2 26L13.5 27.7M23.8 26L26.5 27.7"/></g>' +
-      '<g class="bug-b"><ellipse cx="20" cy="23.1" rx="4.3" ry="5.2" fill="url(#stb-g)"/><circle cx="20" cy="16.7" r="2.1" fill="url(#stb-g)"/><path d="M20 19.6V27.6" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity=".8"/></g></svg>' +
-      '<span>subrata<span class="dot">.tech</span></span>';
+    a.innerHTML = '<svg viewBox="0 0 80 80" fill="none" aria-hidden="true">' +
+      '<defs><linearGradient id="stcb-g" gradientUnits="userSpaceOnUse" x1="24" y1="20" x2="58" y2="68"><stop offset="0" stop-color="#0891b2"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>' +
+      '<radialGradient id="stcb-shine" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(33 38) rotate(65) scale(24 15)"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' +
+      '<g class="stcb-legs" stroke="url(#stcb-g)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 35L16 29M48 35L64 29M28 45H12M52 45H68M31 55L15 61M49 55L65 61"/></g>' +
+      '<g class="stcb-ant" stroke="url(#stcb-g)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M34 23C30 17 26 14 21 13M46 23C50 17 54 14 59 13"/></g>' +
+      '<ellipse class="stcb-body" cx="40" cy="47" rx="14.5" ry="18.5" fill="url(#stcb-g)"/>' +
+      '<ellipse class="stcb-body" cx="40" cy="47" rx="14.5" ry="18.5" fill="url(#stcb-shine)"/>' +
+      '<circle class="stcb-body" cx="40" cy="27" r="8.8" fill="url(#stcb-g)"/>' +
+      '<circle cx="36.5" cy="25.5" r="2" fill="#fff" opacity=".92"/><circle cx="43.5" cy="25.5" r="2" fill="#fff" opacity=".92"/>' +
+      '<path d="M40 32V64" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".35"/>' +
+      '<path d="M31.5 42C33 37 36 34 40 34M48.5 42C47 37 44 34 40 34" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".22"/></svg>';
     document.body.appendChild(a);
-    function syncVisibility(){
-      var hide = false;
-      var pv = document.getElementById('practice-view');
-      if (pv) { var cs = getComputedStyle(pv); if (cs.display !== 'none' && cs.visibility !== 'hidden') hide = true; }
-      var player = document.getElementById('player-view');
-      if (player) { var cs2 = getComputedStyle(player); if (cs2.display !== 'none' && cs2.visibility !== 'hidden') hide = true; }
-      a.classList.toggle('is-hidden', hide);
-    }
-    syncVisibility();
-    var mo = new MutationObserver(syncVisibility);
-    ['practice-view', 'player-view'].forEach(function (id) { var el = document.getElementById(id); if (el) mo.observe(el, { attributes: true, attributeFilter: ['style', 'class'] }); });
-    setInterval(syncVisibility, 700);
+    return a;
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBrand); else addBrand();
+  function start() {
+    var bug = makeBug();
+    var size = window.innerWidth < 640 ? 54 : 72;
+    var x = window.innerWidth * 0.78, y = window.innerHeight - size - 34;
+    var dir = 1, phase = Math.random() * Math.PI * 2, last = performance.now();
+    var visible = true;
+    function hiddenNow() {
+      var pv = document.getElementById('practice-view');
+      if (pv) { var cs = getComputedStyle(pv); if (cs.display !== 'none' && cs.visibility !== 'hidden') return true; }
+      var player = document.getElementById('player-view');
+      if (player) { var c2 = getComputedStyle(player); if (c2.display !== 'none' && c2.visibility !== 'hidden' && !player.classList.contains('hidden')) return true; }
+      return false;
+    }
+    bug.addEventListener('click', function () { bug.classList.remove('hop'); void bug.offsetWidth; bug.classList.add('hop'); });
+    function frame(t) {
+      var dt = Math.min(0.05, Math.max(0.001, (t - last) / 1000)); last = t;
+      var w = window.innerWidth, h = window.innerHeight;
+      size = w < 640 ? 54 : 72;
+      var hide = hiddenNow();
+      if (hide !== !visible) { visible = !hide; bug.style.display = hide ? 'none' : 'block'; }
+      if (!hide) {
+        var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        var p = maxScroll > 10 ? (window.scrollY / maxScroll) : 0;
+        var margin = size * 0.5 + 16;
+        var targetX;
+        if (maxScroll > 10) {
+          // crawl across the bottom of the viewport as the page scrolls
+          targetX = margin + p * (w - size - margin * 2);
+        } else {
+          // idle wander near bottom right on non-scroll pages
+          targetX = w - size - 34 + Math.sin(t / 4200) * Math.min(80, w * 0.08);
+        }
+        var targetY = h - size - 24 + Math.sin(phase) * 7;
+        var dx = targetX - x;
+        x += dx * Math.min(1, dt * 4.2);
+        y += (targetY - y) * Math.min(1, dt * 3);
+        if (Math.abs(dx) > 0.4) dir = dx >= 0 ? 1 : -1;
+        var tilt = Math.sin(phase * 1.7) * 3.2;
+        bug.style.transform = 'translate3d(' + (x - size / 2) + 'px,' + (y - size / 2) + 'px,0) rotate(' + tilt + 'deg) scaleX(' + dir + ')';
+        phase += dt * 2.6;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
