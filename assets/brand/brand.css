@@ -93,3 +93,37 @@ body {
   background-attachment: fixed !important;
 }
 .app-container { max-width: 84rem !important; padding-left: clamp(1.25rem, 4vw, 3rem) !important; padding-right: clamp(1.25rem, 4vw, 3rem) !important; }
+
+/* ---------- scroll-reveal bug illustration (appears & grows on scroll) ---------- */
+.st-scroll-reveal { position: relative; height: 130vh; width: 100%; pointer-events: none; }
+.st-scroll-sticky { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; overflow: hidden; }
+.st-reveal-glow {
+  position: absolute; width: min(70vw, 620px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(8,145,178,0.16), rgba(37,99,235,0.10) 45%, transparent 70%);
+  filter: blur(10px); opacity: .25; pointer-events: none;
+}
+.st-reveal-logo {
+  position: relative; display: block; width: clamp(150px, 20vw, 230px); height: clamp(150px, 20vw, 230px);
+  transform: scale(.32); opacity: .15; transform-origin: 50% 50%; will-change: transform, opacity;
+  pointer-events: auto; text-decoration: none !important; filter: drop-shadow(0 22px 40px rgba(8,145,178,.24));
+}
+.st-reveal-logo svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.st-reveal-logo .sr-body { transform-origin: 20px 22px; animation: sr-bob 3.4s ease-in-out infinite; }
+.st-reveal-logo .sr-legs { transform-origin: 20px 23px; animation: sr-legs 2.2s ease-in-out infinite; }
+.st-reveal-logo .sr-ant { transform-origin: 20px 16px; animation: sr-ant 2.8s ease-in-out infinite; }
+.st-reveal-logo .sr-bl { transform-origin: 15px 20px; animation: sr-bl 5s ease-in-out infinite; }
+.st-reveal-logo .sr-br { transform-origin: 25px 20px; animation: sr-br 5s ease-in-out infinite; }
+@keyframes sr-bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-0.8px)} }
+@keyframes sr-legs { 0%,100%{transform:rotate(0)} 50%{transform:rotate(2.8deg)} }
+@keyframes sr-ant { 0%,100%{transform:rotate(0)} 35%{transform:rotate(-5deg)} 70%{transform:rotate(4deg)} }
+@keyframes sr-bl { 0%,100%{transform:translateX(0)} 50%{transform:translateX(-0.5px)} }
+@keyframes sr-br { 0%,100%{transform:translateX(0)} 50%{transform:translateX(0.5px)} }
+.st-scroll-reveal.is-static .st-reveal-logo { transform: scale(.92) !important; opacity: 1 !important; }
+.st-scroll-reveal.is-static .st-reveal-glow { opacity: .75 !important; }
+/* Fintech login page scroll layout */
+.auth-body { display: flex !important; flex-direction: column; align-items: center; justify-content: flex-start !important; min-height: 0 !important; height: auto !important; padding: clamp(20px, 8vh, 72px) 1.25rem 0 !important; }
+.auth-body .auth-card { flex: none; }
+.auth-body .st-scroll-reveal { align-self: stretch; width: 100%; }
+@media (prefers-reduced-motion: reduce) { .st-reveal-logo * { animation: none !important; } }
+
+body.st-scroll-enabled { height: auto !important; min-height: 100vh; overflow-y: auto !important; }
